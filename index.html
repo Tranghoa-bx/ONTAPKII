@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập KHTN 7</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'nunito': ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        'edu-yellow': '#FDE047', // Vàng
+                        'edu-blue': '#1E3A8A',   // Xanh đậm
+                        'edu-pink': '#BE185D',   // Hồng đậm
+                        'edu-pink-hover': '#9D174D',
+                        'edu-bg': '#FEF9C3',     // Nền vàng nhạt
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #FEF9C3;
+            color: #1E3A8A;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .aspect-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: #ffffff;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* Custom Radio Buttons for True/False */
+        .tf-radio {
+            display: none;
+        }
+        .tf-label {
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #cbd5e1;
+            font-weight: 600;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .tf-radio[value="true"]:checked + .tf-label {
+            background-color: #22c55e;
+            border-color: #22c55e;
+            color: white;
+        }
+        .tf-radio[value="false"]:checked + .tf-label {
+            background-color: #ef4444;
+            border-color: #ef4444;
+            color: white;
+        }
+
+        /* Drag and Drop Styles */
+        .draggable-item {
+            display: inline-block;
+            background-color: #1E3A8A;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 12px;
+            margin: 4px;
+            cursor: grab;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            user-select: none;
+            touch-action: none; /* Important for custom touch dragging */
+            transition: transform 0.1s;
+            border: 2px solid transparent;
+        }
+        .draggable-item:active {
+            cursor: grabbing;
+        }
+        .draggable-item.dragging {
+            opacity: 0.5;
+            transform: scale(1.05);
+        }
+
+        .drop-zone {
+            display: inline-block;
+            min-width: 120px;
+            height: 36px;
+            border: 2px dashed #1E3A8A;
+            border-radius: 8px;
+            vertical-align: middle;
+            margin: 0 4px;
+            background-color: #f8fafc;
+            text-align: center;
+            line-height: 32px;
+            transition: all 0.2s;
+        }
+        .drop-zone.drag-over {
+            background-color: #e0e7ff;
+            border-color: #BE185D;
+            transform: scale(1.05);
+        }
+        .drop-zone .draggable-item {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            line-height: 32px;
+            border-radius: 6px;
+            box-shadow: none;
+        }
+
+        /* Question Card Base */
+        .question-card {
+            border: 3px solid #e2e8f0;
+            transition: border-color 0.4s ease;
+        }
+
+        /* Status Borders applied after grading */
+        .question-card.status-correct {
+            border-color: #22c55e !important; /* Green */
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.3);
+        }
+        .question-card.status-incorrect {
+            border-color: #ef4444 !important; /* Red */
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Custom Input */
+        .short-input {
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 4px 12px;
+            color: #1E3A8A;
+            font-weight: 600;
+            width: 150px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .short-input:focus {
+            border-color: #1E3A8A;
+        }
+
+        /* Hide elements */
+        .hidden { display: none !important; }
+
+        /* Modal Overlay */
+        #custom-alert, #result-modal {
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="bg-edu-bg">
+
+<div class="aspect-container flex flex-col relative overflow-hidden">
+
+    <!-- ================= SCREEN 1: LOGIN ================= -->
+    <div id="login-screen" class="flex-1 flex items-center justify-center p-6">
+        <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-md border-4 border-edu-yellow text-center">
+            <div class="mb-6 flex justify-center">
+                <div class="w-24 h-24 bg-edu-blue rounded-full flex items-center justify-center text-white text-4xl shadow-lg">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-edu-blue mb-2">PHIẾU HỌC TẬP</h1>
+            <p class="text-edu-pink font-bold mb-6">Môn: KHTN 7</p>
+            
+            <div class="space-y-4 text-left">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1 ml-2">Họ và Tên</label>
+                    <input type="text" id="student-name" placeholder="Nhập họ và tên của em..." 
+                           class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-edu-blue focus:ring-0 outline-none text-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1 ml-2">Lớp</label>
+                    <input type="text" id="student-class" placeholder="Ví dụ: 7A1" 
+                           class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-edu-blue focus:ring-0 outline-none text-lg">
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <button onclick="startQuiz()" class="w-full bg-edu-pink hover:bg-edu-pink-hover text-white font-bold py-4 rounded-xl text-lg shadow-lg transform transition active:scale-95">
+                    BẮT ĐẦU LÀM BÀI <i class="fa-solid fa-play ml-2"></i>
+                </button>
+            </div>
+            
+            <p id="login-error" class="text-red-500 font-semibold mt-4 hidden">Vui lòng nhập đầy đủ Họ Tên và Lớp!</p>
+        </div>
+    </div>
+
+
+    <!-- ================= SCREEN 2: QUIZ ================= -->
+    <div id="quiz-screen" class="hidden flex-1 flex flex-col">
+        <!-- Header -->
+        <header class="bg-edu-blue text-white p-4 sticky top-0 z-10 shadow-md">
+            <div class="flex justify-between items-center max-w-5xl mx-auto w-full">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-book-open text-edu-yellow text-2xl"></i>
+                    <div>
+                        <h1 class="font-bold text-lg md:text-xl text-edu-yellow">ÔN TẬP KHTN 7</h1>
+                        <p class="text-xs md:text-sm" id="display-student-info">Học sinh: - Lớp: </p>
+                    </div>
+                </div>
+                <div class="text-right flex flex-col items-end">
+                    <p class="text-sm font-bold">Thời gian còn lại</p>
+                    <p id="timer-display" class="text-edu-yellow font-black text-xl tracking-widest">15:00</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Quiz Content -->
+        <main class="flex-1 p-4 md:p-8 overflow-y-auto w-full max-w-5xl mx-auto pb-32">
+            <div class="bg-blue-50 p-4 rounded-xl border-l-4 border-edu-blue mb-8 text-sm md:text-base shadow-sm">
+                <p><strong><i class="fa-solid fa-circle-info mr-2"></i>Hướng dẫn:</strong> Đọc kĩ từng câu hỏi và thực hiện theo yêu cầu. Với phần Đúng/Sai, chọn đúng hoặc sai cho từng phát biểu. Điền từ/kéo thả vào chỗ trống. Sau khi hoàn thành, bấm "CHẤM ĐIỂM".</p>
+            </div>
+
+            <form id="quiz-form" class="space-y-8">
+                
+                <!-- CÂU 1 -->
+                <div class="question-card bg-white p-6 rounded-2xl shadow-sm" id="card-q1">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="bg-edu-pink text-white px-3 py-1 rounded-lg font-bold text-sm">Câu 1</span>
+                        <span class="text-gray-500 font-semibold text-sm">(1,0 điểm)</span>
+                    </div>
+                    <p class="font-bold text-lg mb-4">Dựa vào những hiểu biết về quá trình trao đổi nước và các chất dinh dưỡng ở thực vật, em hãy đánh giá tính đúng/sai của các phát biểu sau đây:</p>
+                    
+                    <div class="space-y-3">
+                        <!-- 1a -->
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">a) Quá trình thoát hơi nước ở lá tạo động lực hút dòng nước và khoáng đi từ rễ lên các bộ phận phía trên.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q1a" value="true" id="q1a-t" class="tf-radio"><label for="q1a-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q1a" value="false" id="q1a-f" class="tf-radio"><label for="q1a-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                        <!-- 1b -->
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">b) Hoạt động đóng, mở của khí khổng không làm ảnh hưởng đến tốc độ thoát hơi nước ở lá cây.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q1b" value="true" id="q1b-t" class="tf-radio"><label for="q1b-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q1b" value="false" id="q1b-f" class="tf-radio"><label for="q1b-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                        <!-- 1c -->
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">c) Ánh sáng, nhiệt độ, độ ẩm không khí và độ ẩm đất là các yếu tố chủ yếu ảnh hưởng đến sự trao đổi nước.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q1c" value="true" id="q1c-t" class="tf-radio"><label for="q1c-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q1c" value="false" id="q1c-f" class="tf-radio"><label for="q1c-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                        <!-- 1d -->
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">d) Nước là thành phần cung cấp nguồn năng lượng hoá học dồi dào cho các hoạt động sống của thực vật.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q1d" value="true" id="q1d-t" class="tf-radio"><label for="q1d-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q1d" value="false" id="q1d-f" class="tf-radio"><label for="q1d-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CÂU 2 -->
+                <div class="question-card bg-white p-6 rounded-2xl shadow-sm" id="card-q2">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="bg-edu-pink text-white px-3 py-1 rounded-lg font-bold text-sm">Câu 2</span>
+                        <span class="text-gray-500 font-semibold text-sm">(1,0 điểm)</span>
+                    </div>
+                    <p class="font-bold text-lg mb-4">Trao đổi nước và chất dinh dưỡng là hoạt động sống vô cùng quan trọng. Hãy đánh giá tính đúng/sai của các phát biểu sau đây về quá trình này ở thực vật:</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">a) Quá trình thoát hơi nước ở lá làm tăng nhiệt độ của cây, khiến cây dễ bị héo trong những ngày nắng nóng.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q2a" value="true" id="q2a-t" class="tf-radio"><label for="q2a-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q2a" value="false" id="q2a-f" class="tf-radio"><label for="q2a-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">b) Khí khổng mở rộng sẽ tạo điều kiện thuận lợi cho quá trình thoát hơi nước ở lá diễn ra mạnh mẽ hơn.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q2b" value="true" id="q2b-t" class="tf-radio"><label for="q2b-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q2b" value="false" id="q2b-f" class="tf-radio"><label for="q2b-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">c) Gió và độ ẩm không khí là những yếu tố môi trường không ảnh hưởng đến sự thoát hơi nước ở thực vật.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q2c" value="true" id="q2c-t" class="tf-radio"><label for="q2c-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q2c" value="false" id="q2c-f" class="tf-radio"><label for="q2c-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">d) Nước và các chất dinh dưỡng có vai trò rất quan trọng trong việc cấu tạo nên tế bào và cơ thể sinh vật.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q2d" value="true" id="q2d-t" class="tf-radio"><label for="q2d-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q2d" value="false" id="q2d-f" class="tf-radio"><label for="q2d-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CÂU 3 -->
+                <div class="question-card bg-white p-6 rounded-2xl shadow-sm" id="card-q3">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="bg-edu-pink text-white px-3 py-1 rounded-lg font-bold text-sm">Câu 3</span>
+                        <span class="text-gray-500 font-semibold text-sm">(1,0 điểm)</span>
+                    </div>
+                    <p class="font-bold text-lg mb-4">Sự sinh trưởng và phát triển của thực vật liên quan mật thiết đến hoạt động của các mô phân sinh. Đánh giá tính đúng/sai của các phát biểu sau:</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">a) Sự phát triển ở sinh vật chỉ bao gồm quá trình tăng lên về kích thước và khối lượng.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q3a" value="true" id="q3a-t" class="tf-radio"><label for="q3a-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q3a" value="false" id="q3a-f" class="tf-radio"><label for="q3a-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">b) Mô phân sinh là nhóm tế bào chưa phân hóa, duy trì được khả năng phân chia.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q3b" value="true" id="q3b-t" class="tf-radio"><label for="q3b-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q3b" value="false" id="q3b-f" class="tf-radio"><label for="q3b-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">c) Mô phân sinh đỉnh có ở cả thực vật Một lá mầm và Hai lá mầm, giúp cây dài ra.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q3c" value="true" id="q3c-t" class="tf-radio"><label for="q3c-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q3c" value="false" id="q3c-f" class="tf-radio"><label for="q3c-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">d) Mô phân sinh bên có mặt ở thân cây thực vật Một lá mầm, giúp thân to ra bề ngang.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q3d" value="true" id="q3d-t" class="tf-radio"><label for="q3d-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q3d" value="false" id="q3d-f" class="tf-radio"><label for="q3d-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CÂU 4 -->
+                <div class="question-card bg-white p-6 rounded-2xl shadow-sm" id="card-q4">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="bg-edu-pink text-white px-3 py-1 rounded-lg font-bold text-sm">Câu 4</span>
+                        <span class="text-gray-500 font-semibold text-sm">(1,0 điểm)</span>
+                    </div>
+                    <p class="font-bold text-lg mb-4">Sinh trưởng và phát triển chịu tác động của nhiều nhân tố. Đánh giá tính đúng/sai của các phát biểu sau:</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">a) Sự phát triển bao gồm sinh trưởng, phân hóa tế bào và phát sinh hình thái các cơ quan.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q4a" value="true" id="q4a-t" class="tf-radio"><label for="q4a-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q4a" value="false" id="q4a-f" class="tf-radio"><label for="q4a-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">b) Nước và chất dinh dưỡng là những yếu tố bên ngoài ảnh hưởng rất lớn đến sự sinh trưởng.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q4b" value="true" id="q4b-t" class="tf-radio"><label for="q4b-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q4b" value="false" id="q4b-f" class="tf-radio"><label for="q4b-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">c) Sự sinh trưởng ở động vật và con người diễn ra liên tục, không có giới hạn tuổi tác.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q4c" value="true" id="q4c-t" class="tf-radio"><label for="q4c-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q4c" value="false" id="q4c-f" class="tf-radio"><label for="q4c-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <p class="flex-1 mb-2 md:mb-0 pr-4">d) Nhiệt độ môi trường càng cao thì tốc độ sinh trưởng của thực vật càng nhanh.</p>
+                            <div class="flex gap-2 shrink-0">
+                                <input type="radio" name="q4d" value="true" id="q4d-t" class="tf-radio"><label for="q4d-t" class="tf-label">Đúng</label>
+                                <input type="radio" name="q4d" value="false" id="q4d-f" class="tf-radio"><label for="q4d-f" class="tf-label">Sai</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CÂU 5 KÉO THẢ -->
+                <div class="question-card bg-white p-6 rounded-2xl shadow-sm" id="card-q5">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="bg-edu-pink text-white px-3 py-1 rounded-lg font-bold text-sm">Câu 5</span>
+                        <span class="bg-yellow-200 text-edu-blue px-3 py-1 rounded-lg font-bold text-sm">Kéo - Thả</span>
+                        <span class="text-gray-500 font-semibold text-sm">(1,5 điểm)</span>
+                    </div>
+                    <p class="font-bold text-lg mb-4">Dựa vào con đường trao đổi nước ở người, hãy kéo thẻ từ thích hợp thả vào chỗ trống:</p>
+                    
+                    <!-- Word Bank -->
+                    <div class="bg-blue-50 p-4 rounded-xl mb-6 flex flex-wrap gap-2 items-center justify-center min-h-[60px]" id="bank-q5">
+                        <div class="draggable-item" data-text="nước uống">nước uống</div>
+                        <div class="draggable-item" data-text="ruột già">ruột già</div>
+                        <div class="draggable-item" data-text="nước tiểu">nước tiểu</div>
+                        <div class="draggable-item" data-text="mồ hôi">mồ hôi</div>
+                    </div>
+
+                    <!-- Paragraph with Drop Zones -->
+                    <div class="text-lg leading-loose text-justify p-4 border-2 border-dashed border-gray-200 rounded-xl">
+                        “Nước được cung cấp cho cơ thể chủ yếu qua nước trong thức ăn và (1) <div class="drop-zone" data-q="q5" data-id="1"></div>. 
+                        Sau khi đi vào ống tiêu hóa, nước được hấp thụ chủ yếu ở (2) <div class="drop-zone" data-q="q5" data-id="2"></div> và để đi vào máu. 
+                        Máu vận chuyển nước đến các tế bào và các cơ quan trong cơ thể. Nước dư thừa và các chất thải hòa tan được cơ thể đào thải ra ngoài chủ yếu qua hệ bài tiết dưới dạng (3) <div class="drop-zone" data-q="q5" data-id="3"></div> và một phần qua da dưới dạng (4)<div class="drop-zone" data-q="q5" data-id="4"></div>.”
+                    </div>
+                </div>
+
+                <!-- CÂU 6 KÉO THẢ -->
+                <div class="question-card bg-white p-6 rounded-2xl shadow-sm" id="card-q6">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="bg-edu-pink text-white px-3 py-1 rounded-lg font-bold text-sm">Câu 6</span>
+                        <span class="bg-yellow-200 text-edu-blue px-3 py-1 rounded-lg font-bold text-sm">Kéo - Thả</span>
+                        <span class="text-gray-500 font-semibold text-sm">(1,5 điểm)</span>
+                    </div>
+                    <p class="font-bold text-lg mb-4">Dựa vào con đường trao đổi nước ở người, hãy kéo thẻ từ/cụm từ thích hợp thả vào chỗ trống:</p>
+                    
+                    <!-- Word Bank -->
+                    <div class="bg-blue-50 p-4 rounded-xl mb-6 flex flex-wrap gap-2 items-center justify-center min-h-[60px]" id="bank-q6">
+                        <div class="draggable-item" data-text="sử dụng">sử dụng</div>
+                        <div class="draggable-item" data-text="thức ăn">thức ăn</div>
+                        <div class="draggable-item" data-text="hoạt động sống">hoạt động sống</div>
+                        <div class="draggable-item" data-text="nước tiểu">nước tiểu</div>
+                    </div>
+
+                    <!-- Paragraph with Drop Zones -->
+                    <div class="text-lg leading-loose text-justify p-4 border-2 border-dashed border-gray-200 rounded-xl">
+                        “Con đường trao đổi nước ở động vật và người bao gồm các giai đoạn: lấy vào, (1) <div class="drop-zone" data-q="q6" data-id="1"></div> và thải ra. 
+                        Ở giai đoạn đầu, nước được đưa vào cơ thể thông qua nước uống và nước trong (2) <div class="drop-zone" data-q="q6" data-id="2"></div>. 
+                        Sau đó, lượng nước này được cơ thể dùng trong trao đổi chất và các (3) <div class="drop-zone" data-q="q6" data-id="3"></div>. 
+                        Ở giai đoạn cuối, lượng nước dư thừa được bài tiết ra khỏi cơ thể qua hơi thở, bốc hơi qua da, mồ hôi, (4) <div class="drop-zone" data-q="q6" data-id="4"></div> và nước trong phân.”
+                    </div>
+                </div>
+
+                <!-- CÂU 7 NỐI -->
+                <div class="question-card bg-white p-6 rounded-2xl shadow-sm" id="card-q7">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="bg-edu-pink text-white px-3 py-1 rounded-lg font-bold text-sm">Câu 7</span>
+                        <span class="bg-yellow-200 text-edu-blue px-3 py-1 rounded-lg font-bold text-sm">Ghép Nối</span>
+                        <span class="text-gray-500 font-semibold text-sm">(1,5 điểm)</span>
+                    </div>
+                    <p class="font-bold text-lg mb-4">Kéo thẻ từ ở cột phải thả vào ô trống tương ứng ở cột trái để hoàn thành đoạn thông tin sau:</p>
+                    
+                    <div class="bg-gray-50 p-4 rounded-xl text-lg italic mb-6">
+                        “Cảm ứng là sự tiếp nhận và trả lời của sinh vật đối với các (1) từ môi trường, giúp sinh vật tồn tại và phát triển. Ở động vật, chuỗi các phản ứng lại kích thích từ môi trường để thích nghi được gọi là (2). Tập tính được chia làm hai loại chính: tập tính (3) là những tập tính sinh ra đã có, di truyền từ bố mẹ; và tập tính (4) được hình thành trong quá trình sống thông qua học tập và rút kinh nghiệm.”
+                    </div>
+
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <!-- Left Column (Drop Targets) -->
+                        <div class="flex-1 space-y-4">
+                            <div class="flex items-center gap-4 bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+                                <span class="w-8 h-8 flex items-center justify-center bg-edu-blue text-white rounded-full font-bold">1</span>
+                                <div class="drop-zone flex-1 !w-auto" data-q="q7" data-id="1"></div>
+                            </div>
+                            <div class="flex items-center gap-4 bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+                                <span class="w-8 h-8 flex items-center justify-center bg-edu-blue text-white rounded-full font-bold">2</span>
+                                <div class="drop-zone flex-1 !w-auto" data-q="q7" data-id="2"></div>
+                            </div>
+                            <div class="flex items-center gap-4 bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+                                <span class="w-8 h-8 flex items-center justify-center bg-edu-blue text-white rounded-full font-bold">3</span>
+                                <div class="drop-zone flex-1 !w-auto" data-q="q7" data-id="3"></div>
+                            </div>
+                            <div class="flex items-center gap-4 bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+                                <span class="w-8 h-8 flex items-center justify-center bg-edu-blue text-white rounded-full font-bold">4</span>
+                                <div class="drop-zone flex-1 !w-auto" data-q="q7" data-id="4"></div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column (Draggable items bank) -->
+                        <div class="flex-1 bg-blue-50 p-6 rounded-xl border-2 border-dashed border-blue-200 flex flex-col gap-3 min-h-[200px]" id="bank-q7">
+                            <p class="text-sm font-bold text-center text-gray-500 uppercase">Thẻ từ (Kéo)</p>
+                            <div class="draggable-item text-center !block !m-0" data-text="kích thích">kích thích</div>
+                            <div class="draggable-item text-center !block !m-0" data-text="tập tính">tập tính</div>
+                            <div class="draggable-item text-center !block !m-0" data-text="bẩm sinh">bẩm sinh</div>
+                            <div class="draggable-item text-center !block !m-0" data-text="học được">học được</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CÂU 8 TRẢ LỜI NGẮN / TÌNH HUỐNG -->
+                <div class="question-card bg-white p-6 rounded-2xl shadow-sm" id="card-q8">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="bg-edu-pink text-white px-3 py-1 rounded-lg font-bold text-sm">Câu 8</span>
+                        <span class="bg-yellow-200 text-edu-blue px-3 py-1 rounded-lg font-bold text-sm">Điền từ</span>
+                        <span class="text-gray-500 font-semibold text-sm">(1,5 điểm)</span>
+                    </div>
+                    <p class="font-bold text-lg mb-4">Tình huống ôn tập: Hãy đóng vai một "Nhà sinh học nhí", em hãy tự gõ các từ/cụm từ thích hợp vào ô trống để hoàn thiện khái niệm quan trọng sau:</p>
+                    
+                    <div class="text-lg leading-loose text-justify p-6 bg-[#fffdeb] border border-yellow-300 rounded-xl">
+                        “Cảm ứng ở sinh vật là khả năng tiếp nhận và (1) <input type="text" id="q8-1" class="short-input" placeholder="..."> lại các kích thích từ môi trường trong và ngoài cơ thể. 
+                        Tập tính ở động vật có thể là tập tính bẩm sinh (sinh ra đã có) hoặc tập tính (2) <input type="text" id="q8-2" class="short-input" placeholder="..."> (được hình thành trong quá trình sống). 
+                        Cảm ứng và tập tính đều có vai trò giúp sinh vật (3) <input type="text" id="q8-3" class="short-input" placeholder="..."> với sự thay đổi của môi trường để (4) <input type="text" id="q8-4" class="short-input" placeholder="..."> và phát triển.”
+                    </div>
+                </div>
+
+            </form>
+        </main>
+
+        <!-- Footer / Submit Area -->
+        <footer class="bg-white border-t border-gray-200 p-4 fixed bottom-0 w-full max-w-5xl left-1/2 transform -translate-x-1/2 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-20">
+            <div class="flex justify-between items-center">
+                <p class="text-sm text-gray-500 hidden md:block">Hãy kiểm tra kỹ bài làm trước khi nộp nhé!</p>
+                <button type="button" onclick="submitQuiz(false)" class="w-full md:w-auto bg-edu-pink hover:bg-edu-pink-hover text-white font-bold py-3 px-12 rounded-xl text-lg shadow-md transition transform active:scale-95">
+                    <i class="fa-solid fa-check-circle mr-2"></i> CHẤM ĐIỂM
+                </button>
+            </div>
+        </footer>
+    </div>
+
+
+    <!-- ================= MODALS ================= -->
+    
+    <!-- Alert Modal (Not completely answered) -->
+    <div id="custom-alert" class="hidden absolute inset-0 bg-black bg-opacity-40 z-50 flex items-center justify-center p-4">
+        <div class="bg-white p-6 rounded-2xl shadow-2xl max-w-sm w-full text-center scale-up">
+            <div class="text-orange-500 text-5xl mb-4"><i class="fa-solid fa-circle-exclamation"></i></div>
+            <h2 class="text-xl font-bold mb-2">Chưa hoàn thành!</h2>
+            <p class="text-gray-600 mb-6">Em vẫn chưa trả lời hết các câu hỏi. Hãy quay lại và hoàn thành nhé!</p>
+            <button onclick="closeAlert()" class="bg-edu-blue text-white font-bold py-2 px-6 rounded-lg w-full hover:bg-blue-800">Đồng ý</button>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="result-modal" class="hidden absolute inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full border-4 border-edu-yellow relative scale-up">
+            <!-- Icon top -->
+            <div class="absolute -top-12 left-1/2 transform -translate-x-1/2 w-24 h-24 bg-white rounded-full flex items-center justify-center border-4 border-edu-yellow shadow-lg">
+                <i id="result-icon" class="fa-solid fa-trophy text-5xl text-edu-yellow"></i>
+            </div>
+            
+            <div class="text-center mt-10">
+                <h2 class="text-2xl font-black text-edu-blue uppercase mb-1">KẾT QUẢ BÀI LÀM</h2>
+                <div class="bg-blue-50 py-2 rounded-lg mb-6">
+                    <p class="font-bold text-gray-800 text-lg"><span id="res-name"></span></p>
+                    <p class="text-gray-600">Lớp: <span id="res-class" class="font-bold"></span></p>
+                </div>
+
+                <div class="flex justify-center items-center mb-6">
+                    <div class="text-center">
+                        <p class="text-sm font-bold text-gray-500 uppercase mb-1">Tổng điểm</p>
+                        <p class="text-6xl font-black text-edu-pink"><span id="res-score"></span><span class="text-2xl text-gray-400">/10</span></p>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center bg-gray-50 p-4 rounded-xl mb-6">
+                    <span class="font-bold text-gray-600">Số câu đúng hoàn toàn:</span>
+                    <span class="font-black text-xl text-green-500 bg-green-100 px-3 py-1 rounded-lg"><span id="res-perfect"></span> / 8</span>
+                </div>
+
+                <div class="mb-8">
+                    <p id="res-comment" class="text-xl font-bold p-3 rounded-xl border-2 border-dashed"></p>
+                </div>
+
+                <button onclick="resetQuiz()" class="w-full bg-edu-blue hover:bg-blue-800 text-white font-bold py-4 rounded-xl text-lg shadow-lg transition transform active:scale-95">
+                    <i class="fa-solid fa-rotate-right mr-2"></i> LÀM LẠI BÀI
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- State Variables ---
+    let studentName = "";
+    let studentClass = "";
+    let startTime = null; // Thêm biến lưu thời gian bắt đầu
+    let timerInterval = null; // Biến lưu đếm ngược
+    let timeRemaining = 15 * 60; // 15 phút đếm ngược
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyAq8V7GiOKuqXw6HeNF2tNWcdk6GsnzGyNAzMfnCxRBCoXbI-8XE-yDVVLmSMEEvcj/exec"; // DÁN LINK GOOGLE APPS SCRIPT VÀO ĐÂY
+    
+    // --- Answers Data ---
+    const answers = {
+        q1: { a: "true", b: "false", c: "true", d: "false" },
+        q2: { a: "false", b: "true", c: "false", d: "true" },
+        q3: { a: "false", b: "true", c: "true", d: "false" },
+        q4: { a: "true", b: "true", c: "false", d: "false" },
+        q5: { "1": "nước uống", "2": "ruột già", "3": "nước tiểu", "4": "mồ hôi" },
+        q6: { "1": "sử dụng", "2": "thức ăn", "3": "hoạt động sống", "4": "nước tiểu" },
+        q7: { "1": "kích thích", "2": "tập tính", "3": "bẩm sinh", "4": "học được" },
+        q8: { "1": ["trả lời", "phản ứng"], "2": "học được", "3": "thích nghi", "4": "tồn tại" }
+    };
+
+    // --- Screen Navigation ---
+    function startQuiz() {
+        const nameInput = document.getElementById('student-name').value.trim();
+        const classInput = document.getElementById('student-class').value.trim();
+        const errorMsg = document.getElementById('login-error');
+
+        if(nameInput === "" || classInput === "") {
+            errorMsg.classList.remove('hidden');
+            return;
+        }
+
+        studentName = nameInput;
+        studentClass = classInput;
+        
+        document.getElementById('display-student-info').innerText = `Học sinh: ${studentName} - Lớp: ${studentClass}`;
+        
+        // Bắt đầu bấm giờ
+        startTime = new Date();
+        timeRemaining = 15 * 60;
+        updateTimerDisplay();
+        timerInterval = setInterval(updateTimer, 1000);
+        
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        window.scrollTo(0,0);
+    }
+
+    function closeAlert() {
+        document.getElementById('custom-alert').classList.add('hidden');
+    }
+
+    // --- Drag and Drop Logic (Universal for Mouse & Touch) ---
+    // Implementing a unified Drag/Drop and Click-to-move system to ensure 100% functionality on all devices.
+    let draggedItem = null;
+
+    const draggables = document.querySelectorAll('.draggable-item');
+    const dropZones = document.querySelectorAll('.drop-zone');
+
+    // 1. Mouse Drag Events
+    draggables.forEach(item => {
+        item.setAttribute('draggable', true);
+        
+        item.addEventListener('dragstart', function(e) {
+            draggedItem = this;
+            setTimeout(() => this.classList.add('hidden'), 0); // Hide original
+        });
+
+        item.addEventListener('dragend', function() {
+            draggedItem = null;
+            this.classList.remove('hidden');
+        });
+
+        // Click to move functionality (Alternative to drag for mobile)
+        item.addEventListener('click', function(e) {
+            // If clicking an item already in a drop zone, return it to bank
+            if(this.parentElement.classList.contains('drop-zone')) {
+                const qId = this.parentElement.getAttribute('data-q');
+                document.getElementById(`bank-${qId}`).appendChild(this);
+            } else {
+                // If clicking an item in the bank, highlight it as active (simple visual touch)
+                draggables.forEach(d => d.style.borderColor = 'transparent');
+                this.style.borderColor = '#BE185D'; // Highlight selected
+                draggedItem = this; // Set as pending to drop
+            }
+        });
+    });
+
+    dropZones.forEach(zone => {
+        zone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('drag-over');
+        });
+
+        zone.addEventListener('dragleave', function() {
+            this.classList.remove('drag-over');
+        });
+
+        zone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            handleDrop(this);
+        });
+
+        // Click to drop (Mobile fallback pairing with Click to move)
+        zone.addEventListener('click', function() {
+            if(draggedItem && !draggedItem.parentElement.classList.contains('drop-zone')) {
+                // Ensure the item belongs to the same question
+                const zoneQ = this.getAttribute('data-q');
+                const bankId = draggedItem.parentElement.id;
+                
+                if(bankId === `bank-${zoneQ}` || draggedItem.parentElement.getAttribute('data-q') === zoneQ) {
+                    handleDrop(this);
+                    draggables.forEach(d => d.style.borderColor = 'transparent'); // Reset highlight
+                    draggedItem = null;
+                }
+            }
+        });
+    });
+
+    function handleDrop(zone) {
+        if(!draggedItem) return;
+        
+        // Prevent cross-question drag
+        const targetQ = zone.getAttribute('data-q');
+        let sourceQ = "";
+        if(draggedItem.parentElement.id.startsWith('bank-')) {
+            sourceQ = draggedItem.parentElement.id.replace('bank-', '');
+        } else if (draggedItem.parentElement.classList.contains('drop-zone')) {
+            sourceQ = draggedItem.parentElement.getAttribute('data-q');
+        }
+
+        if(sourceQ !== targetQ) return; // Ignore if dropped to wrong question area
+
+        // If zone already has an item, swap them back to bank
+        if(zone.children.length > 0) {
+            const existingItem = zone.children[0];
+            document.getElementById(`bank-${targetQ}`).appendChild(existingItem);
+        }
+        
+        zone.appendChild(draggedItem);
+        draggedItem.style.borderColor = 'transparent'; // Remove active highlight
+    }
+
+    // Custom Touch events for seamless drag on mobile
+    let touchEl = null;
+    let originalParent = null;
+
+    draggables.forEach(item => {
+        item.addEventListener('touchstart', function(e) {
+            touchEl = this;
+            originalParent = this.parentElement;
+            this.classList.add('dragging');
+            // Don't prevent default here to allow scrolling if they just tap
+        }, {passive: true});
+
+        item.addEventListener('touchmove', function(e) {
+            if(!touchEl) return;
+            e.preventDefault(); // Prevent scrolling while dragging
+            
+            const touch = e.touches[0];
+            this.style.position = 'fixed';
+            this.style.left = touch.clientX - this.offsetWidth / 2 + 'px';
+            this.style.top = touch.clientY - this.offsetHeight / 2 + 'px';
+            this.style.zIndex = '1000';
+
+            // Highlight dropzones under finger
+            dropZones.forEach(z => z.classList.remove('drag-over'));
+            const elementUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+            if(elementUnder && elementUnder.classList.contains('drop-zone')) {
+                elementUnder.classList.add('drag-over');
+            }
+        }, {passive: false});
+
+        item.addEventListener('touchend', function(e) {
+            if(!touchEl) return;
+            
+            this.classList.remove('dragging');
+            this.style.position = '';
+            this.style.left = '';
+            this.style.top = '';
+            this.style.zIndex = '';
+            
+            dropZones.forEach(z => z.classList.remove('drag-over'));
+
+            const touch = e.changedTouches[0];
+            const elementUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+            
+            if(elementUnder && elementUnder.classList.contains('drop-zone')) {
+                draggedItem = this;
+                handleDrop(elementUnder);
+            } else if (elementUnder && elementUnder.closest(`#bank-${originalParent.id.replace('bank-','').replace('q','')}`) || !elementUnder) {
+                // If dropped back in bank or outside, return to its bank
+                let qId = originalParent.id.replace('bank-', '');
+                if(!qId && originalParent.classList.contains('drop-zone')) {
+                    qId = originalParent.getAttribute('data-q');
+                }
+                if(qId) document.getElementById(`bank-${qId}`).appendChild(this);
+            } else {
+                 // Revert to original parent if dropped weirdly
+                 originalParent.appendChild(this);
+            }
+            touchEl = null;
+            draggedItem = null;
+        });
+    });
+
+    // --- Timer Logic ---
+    function updateTimer() {
+        timeRemaining--;
+        updateTimerDisplay();
+        
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            alert("Đã hết thời gian làm bài! Hệ thống sẽ tự động nộp bài cho bạn.");
+            submitQuiz(true); // Gửi cờ true để bỏ qua việc kiểm tra điền thiếu
+        }
+    }
+
+    function updateTimerDisplay() {
+        let m = Math.floor(timeRemaining / 60);
+        let s = timeRemaining % 60;
+        m = m < 10 ? "0" + m : m;
+        s = s < 10 ? "0" + s : s;
+        let displayEl = document.getElementById('timer-display');
+        displayEl.innerText = m + ":" + s;
+        
+        if(timeRemaining <= 60) {
+            displayEl.classList.remove('text-edu-yellow');
+            displayEl.classList.add('text-red-500', 'animate-pulse');
+        } else {
+            displayEl.classList.remove('text-red-500', 'animate-pulse');
+            displayEl.classList.add('text-edu-yellow');
+        }
+    }
+
+    // --- Evaluation Logic ---
+    
+    function checkCompletion() {
+        let isComplete = true;
+        // Check Radio buttons (Q1-Q4)
+        for(let i=1; i<=4; i++) {
+            ['a','b','c','d'].forEach(char => {
+                if(!document.querySelector(`input[name="q${i}${char}"]:checked`)) isComplete = false;
+            });
+        }
+        // Check Drop zones (Q5-Q7)
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            if(zone.children.length === 0) isComplete = false;
+        });
+        // Check Text inputs (Q8)
+        for(let i=1; i<=4; i++) {
+            if(document.getElementById(`q8-${i}`).value.trim() === "") isComplete = false;
+        }
+        return isComplete;
+    }
+
+    function getTFScore(correctCount) {
+        if(correctCount === 1) return 0.1;
+        if(correctCount === 2) return 0.25;
+        if(correctCount === 3) return 0.5;
+        if(correctCount === 4) return 1.0;
+        return 0;
+    }
+
+    function removeBorders() {
+        for(let i=1; i<=8; i++) {
+            let card = document.getElementById(`card-q${i}`);
+            card.classList.remove('status-correct', 'status-incorrect');
+        }
+    }
+
+    function submitQuiz(isAutoSubmit = false) {
+        if(isAutoSubmit !== true && !checkCompletion()) {
+            document.getElementById('custom-alert').classList.remove('hidden');
+            return;
+        }
+
+        clearInterval(timerInterval); // Dừng đếm ngược khi đã nộp
+        removeBorders();
+
+        let totalScore = 0;
+        let perfectQuestions = 0;
+
+        // Grade Q1 - Q4
+        for(let i=1; i<=4; i++) {
+            let correctCount = 0;
+            ['a','b','c','d'].forEach(char => {
+                let selected = document.querySelector(`input[name="q${i}${char}"]:checked`).value;
+                if(selected === answers[`q${i}`][char]) correctCount++;
+            });
+            
+            let qScore = getTFScore(correctCount);
+            totalScore += qScore;
+            
+            let card = document.getElementById(`card-q${i}`);
+            if(correctCount === 4) {
+                card.classList.add('status-correct');
+                perfectQuestions++;
+            } else {
+                card.classList.add('status-incorrect');
+            }
+        }
+
+        // Grade Q5 - Q7
+        for(let i=5; i<=7; i++) {
+            let correctCount = 0;
+            for(let j=1; j<=4; j++) {
+                let zone = document.querySelector(`.drop-zone[data-q="q${i}"][data-id="${j}"]`);
+                if(zone.children.length > 0) {
+                    let ans = zone.children[0].getAttribute('data-text');
+                    if(ans === answers[`q${i}`][j.toString()]) correctCount++;
+                }
+            }
+            totalScore += (correctCount * 0.375);
+            
+            let card = document.getElementById(`card-q${i}`);
+            if(correctCount === 4) {
+                card.classList.add('status-correct');
+                perfectQuestions++;
+            } else {
+                card.classList.add('status-incorrect');
+            }
+        }
+
+        // Grade Q8
+        let q8Correct = 0;
+        for(let j=1; j<=4; j++) {
+            let userAns = document.getElementById(`q8-${j}`).value.trim().toLowerCase();
+            let correctAns = answers.q8[j.toString()];
+            
+            if(Array.isArray(correctAns)) {
+                if(correctAns.includes(userAns)) q8Correct++;
+            } else {
+                if(userAns === correctAns) q8Correct++;
+            }
+        }
+        totalScore += (q8Correct * 0.375);
+        
+        let card8 = document.getElementById(`card-q8`);
+        if(q8Correct === 4) {
+            card8.classList.add('status-correct');
+            perfectQuestions++;
+        } else {
+            card8.classList.add('status-incorrect');
+        }
+
+        // Final processing
+        // Avoid JS floating point issues (e.g. 1.5 + 0.375 = 1.875 -> 1.875)
+        totalScore = Math.round(totalScore * 100) / 100;
+
+        // --- 1. TÍNH THỜI GIAN LÀM BÀI ---
+        let endTime = new Date();
+        let timeDiffSec = Math.floor((endTime - startTime) / 1000); // Đổi ra giây
+        let minutes = Math.floor(timeDiffSec / 60);
+        let seconds = timeDiffSec % 60;
+        let timeTakenStr = `${minutes} phút ${seconds} giây`;
+
+        // --- 2. GỬI DỮ LIỆU LÊN GOOGLE SHEET ---
+        // Đổi giao diện nút thành trạng thái đang tải
+        let submitBtn = document.querySelector('button[onclick="submitQuiz()"]');
+        let originalBtnHtml = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> ĐANG GỬI...';
+        submitBtn.disabled = true;
+
+        // Đóng gói dữ liệu
+        let formData = new FormData();
+        formData.append("name", studentName);
+        formData.append("className", studentClass);
+        formData.append("timeTaken", timeTakenStr);
+        formData.append("correctRatio", perfectQuestions + "/8");
+        formData.append("score", totalScore);
+
+        // Gọi API gửi đi
+        if (SCRIPT_URL === "ĐIỀN_LINK_WEB_APP_CỦA_BẠN_VÀO_ĐÂY") {
+            // Nếu chưa điền link thì chỉ chấm điểm cục bộ
+            submitBtn.innerHTML = originalBtnHtml;
+            submitBtn.disabled = false;
+            showResults(totalScore, perfectQuestions);
+            console.warn("Bạn chưa điền SCRIPT_URL nên kết quả chưa được gửi lên Google Sheet.");
+        } else {
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: formData,
+                mode: 'no-cors' // Yêu cầu bảo mật để tránh lỗi CORS từ trình duyệt
+            }).then(() => {
+                // Thành công
+                submitBtn.innerHTML = originalBtnHtml;
+                submitBtn.disabled = false;
+                showResults(totalScore, perfectQuestions);
+            }).catch(error => {
+                // Lỗi mạng
+                console.error("Lỗi khi gửi dữ liệu:", error);
+                submitBtn.innerHTML = originalBtnHtml;
+                submitBtn.disabled = false;
+                showResults(totalScore, perfectQuestions);
+                alert("Đã có lỗi mạng khi gửi điểm về cho giáo viên, nhưng bạn vẫn có thể xem điểm của mình.");
+            });
+        }
+    }
+
+    function showResults(score, perfect) {
+        document.getElementById('res-name').innerText = studentName;
+        document.getElementById('res-class').innerText = studentClass;
+        document.getElementById('res-score').innerText = score;
+        document.getElementById('res-perfect').innerText = perfect;
+
+        let commentEl = document.getElementById('res-comment');
+        let iconEl = document.getElementById('result-icon');
+        
+        // Feedback Logic
+        if(score >= 9) {
+            commentEl.innerText = "Xuất sắc!";
+            commentEl.className = "text-xl font-bold p-3 rounded-xl border-2 border-dashed border-green-500 text-green-600 bg-green-50";
+            iconEl.className = "fa-solid fa-trophy text-5xl text-yellow-400";
+        } else if(score >= 7) {
+            commentEl.innerText = "Tốt!";
+            commentEl.className = "text-xl font-bold p-3 rounded-xl border-2 border-dashed border-blue-500 text-blue-600 bg-blue-50";
+            iconEl.className = "fa-solid fa-medal text-5xl text-blue-400";
+        } else if(score >= 5) {
+            commentEl.innerText = "Cần luyện thêm!";
+            commentEl.className = "text-xl font-bold p-3 rounded-xl border-2 border-dashed border-orange-500 text-orange-600 bg-orange-50";
+            iconEl.className = "fa-solid fa-star-half-stroke text-5xl text-orange-400";
+        } else {
+            commentEl.innerText = "Xem lại bài nhé!";
+            commentEl.className = "text-xl font-bold p-3 rounded-xl border-2 border-dashed border-red-500 text-red-600 bg-red-50";
+            iconEl.className = "fa-solid fa-book-open-reader text-5xl text-red-400";
+        }
+
+        document.getElementById('result-modal').classList.remove('hidden');
+    }
+
+    function resetQuiz() {
+        // Reset Modal
+        document.getElementById('result-modal').classList.add('hidden');
+        
+        // Remove Status Borders
+        removeBorders();
+
+        // Reset Radio buttons
+        document.querySelectorAll('.tf-radio').forEach(radio => radio.checked = false);
+
+        // Reset Drag & Drop items to banks
+        [5, 6, 7].forEach(q => {
+            const bank = document.getElementById(`bank-q${q}`);
+            document.querySelectorAll(`.drop-zone[data-q="q${q}"]`).forEach(zone => {
+                if(zone.children.length > 0) {
+                    bank.appendChild(zone.children[0]);
+                }
+            });
+        });
+
+        // Reset Input fields
+        for(let i=1; i<=4; i++) {
+            document.getElementById(`q8-${i}`).value = "";
+        }
+
+        // Đặt lại và chạy lại đồng hồ
+        clearInterval(timerInterval);
+        timeRemaining = 15 * 60;
+        startTime = new Date();
+        updateTimerDisplay();
+        timerInterval = setInterval(updateTimer, 1000);
+
+        // Scroll to top
+        document.querySelector('main').scrollTo(0,0);
+        window.scrollTo(0,0);
+    }
+
+</script>
+</body>
+</html>
